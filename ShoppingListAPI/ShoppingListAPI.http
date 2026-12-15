@@ -1,0 +1,54 @@
+@ShoppingListAPI_HostAddress = http://localhost:5128
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Cumparaturi weekend",
+  "date": "2026-12-19T10:00:00"
+}
+
+###
+
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "description": "Cumparaturi weekend(modificat)",
+  "date": "2026-12-19T10:00:00"
+}
+
+###
+
+DELETE {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "",
+  "date": "2026-12-19T10:00:00"
+}
+
+###
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists/search?text=kinder
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+    "description": "Test Refresh",
+    "date": "2026-12-15T16:00:00"
+}

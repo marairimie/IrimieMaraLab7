@@ -1,17 +1,17 @@
-using SQLite;
 using IrimieMaraLab7.Data;
 using IrimieMaraLab7.Models;
+using System.Net;
 
 namespace IrimieMaraLab7;
 
 public partial class ListPage : ContentPage, IQueryAttributable
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListPage(ShoppingListDatabase database)
+    public ListPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -47,27 +47,38 @@ public partial class ListPage : ContentPage, IQueryAttributable
 
         try
         {
-            await database.SaveShopListAsync(slist);
+            await service.SaveShopListAsync(slist);
             await Shell.Current.GoToAsync("..");
         }
-        catch (SQLiteException)
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
         {
-            await DisplayAlertAsync("Eroare", "Exista deja o lista cu aceasta descriere", "OK");
+            await DisplayAlertAsync("Eroare", $"Există deja o listă cu această descriere.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Eroare", $"Lista nu a putu fi salvata: {ex.Message}", "OK");
         }
     }
 
     async void OnDeleteButtonClicked(object? sender, EventArgs e)
     {
-        var slist = (ShopList)BindingContext;
+        var shoplist = (ShopList)BindingContext;
 
-        if (slist.ID != 0)
+        if (shoplist.ID != 0)
         {
-            bool confirm = await DisplayAlertAsync("Confirmare", $"Stergeti lista {slist.Description}?", "Da", "Nu");
-
+            bool confirm = await DisplayAlertAsync("Confirmare", $"Stergeti lista {shoplist.Description}?", "Da", "Nu");
             if (!confirm)
                 return;
+            try
+            {
+                await service.DeleteShopListAsync(shoplist);
 
-            await database.DeleteShopListAsync(slist);
+            }
+            catch (HttpRequestException ex)
+            {
+                await DisplayAlertAsync("Eroare", $"Lista nu a putut fi stearsa: {ex.Message}", "OK");
+                return;
+            }
         }
 
         await Shell.Current.GoToAsync("..");
